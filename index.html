@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Production: повторение</title>
+<meta name="claude:search" content="Игровой сайт для повторения курса Media Production: карточки с 24 вопросами, экзаменационные варианты по 30 вопросов с ответами A–E и разбором ошибок, викторина, игры на порядок этапов и поиск пар, режим верно/неверно на время и интерактивная камера с планами, ракурсами и движениями. Оформлен как съёмочная площадка: хромакейный синий, хлопушка и красная лампа записи. Похож на тренажёр в духе Quizlet или Duolingo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1347);--ink:light-dark(#0d0f1a,#f2f4ff);--soft:light-dark(#eef1ff,#16206a);
+--line:light-dark(#d5dbff,#2a3796);--blue:#1d3cf0;--red:#ff3b30;--ok:light-dark(#0a7d4f,#3ee59a);--mut:light-dark(#4a5070,#b8c0f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0 0 .4em;letter-spacing:.01em}
+h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--blue);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{font-size:17px;max-width:56ch;opacity:.92;margin:0 0 20px}
+.lvl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.chip{background:#fff;color:var(--blue);font-weight:700;padding:6px 14px;border-radius:99px}
+.xpbar{flex:1 1 200px;height:12px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--red);width:0;transition:width .5s}
+.xpt{font-size:14px;opacity:.9}
+#slate{width:100%;max-width:520px;justify-self:center;filter:drop-shadow(0 18px 0 rgba(0,0,0,.18))}
+#clap{transform-origin:40px 92px;transition:transform .18s}
+#clap.open{transform:rotate(-14deg)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 16px;border-radius:99px;min-height:44px;display:flex;align-items:center;gap:8px}
+nav a[aria-current]{background:var(--blue);color:#fff}
+nav a b{font-family:Anton,sans-serif;font-weight:400;color:var(--red)}
+nav a[aria-current] b{color:#fff}
+section[data-v]{display:none}section[data-v].on{display:block}
+.lead{color:var(--mut);max-width:70ch;margin:0 0 20px}
+.btn{background:var(--blue);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px;min-height:44px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.red{background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pill{background:var(--soft);padding:8px 14px;border-radius:99px;min-height:40px;font-size:15px;font-weight:600}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* cards */
+.cardgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+.flip{perspective:1400px;height:clamp(300px,42vw,380px);cursor:pointer}
+.fi{position:relative;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.b .fi{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;overflow:auto}
+.front{background:var(--blue);color:#fff;justify-content:center}
+.front .n{font-family:Anton,sans-serif;font-size:20px;color:#fff;opacity:.7}
+.front .q{font-family:Anton,sans-serif;font-size:clamp(28px,3.6vw,42px);line-height:1.08}
+.front small{margin-top:auto;opacity:.8}
+.back{background:var(--soft);transform:rotateY(180deg);border:2px solid var(--line)}
+.back ul{margin:0;padding-left:20px}.back li{margin:4px 0}.back p{margin:0 0 8px}
+.dots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dot{aspect-ratio:1;border-radius:10px;background:var(--soft);font-weight:700;display:grid;place-items:center;min-height:44px}
+.dot.k{background:var(--ok);color:var(--bg)}
+.dot.cur{outline:3px solid var(--red)}
+/* quiz */
+.stage{background:var(--soft);border-radius:20px;padding:clamp(18px,3vw,32px);max-width:860px}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:12px;font-weight:600}
+.lives i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--red);margin-left:6px}
+.lives i.x{background:var(--line)}
+.qtext{font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.3;margin:6px 0 18px}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--blue);background:var(--bg);padding:3px 10px;border-radius:99px}
+:root[data-theme=dark] .tag{color:#c9d1ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#c9d1ff}}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--bg);border:2px solid var(--line);padding:14px 16px;border-radius:14px;min-height:52px;font-weight:600}
+.opt:hover{border-color:var(--blue)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.bad{background:var(--red);border-color:var(--red);color:#fff}
+.fb{min-height:28px;margin-top:12px;font-weight:600}
+/* order + match */
+.tl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px;counter-reset:s}
+.tl li{counter-increment:s;background:var(--blue);color:#fff;padding:10px 14px 10px 52px;border-radius:12px;position:relative;font-weight:600}
+.tl li::before{content:counter(s);position:absolute;left:12px;top:50%;transform:translateY(-50%);font-family:Anton,sans-serif;font-size:22px;color:var(--red);background:#fff;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
+.pool button{background:var(--bg);border:2px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;min-height:44px;text-align:left}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+.mgrid .col{display:grid;gap:10px;align-content:start}
+.mgrid button{background:var(--bg);border:2px solid var(--line);padding:12px 14px;border-radius:12px;text-align:left;min-height:48px;font-weight:600}
+.mgrid button.sel{border-color:var(--blue);background:var(--blue);color:#fff}
+.mgrid button.done{background:var(--ok);border-color:var(--ok);color:var(--bg);cursor:default}
+.mgrid .defs button{font-weight:400}
+/* true/false */
+.tfbig{font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1.3;min-height:3.9em;display:flex;align-items:center}
+.timer{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;background:var(--red);width:100%}
+.tfb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.tfb button{padding:18px;border-radius:14px;font-weight:700;font-size:19px;min-height:60px;color:#fff}
+.score{font-family:Anton,sans-serif;font-size:48px;color:var(--blue);line-height:1}
+:root[data-theme=dark] .score{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:#fff}}
+/* camera */
+.cam{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.vf{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:6px solid #111}
+#scene{width:100%;height:100%;display:block;transform-origin:50% 50%}
+.vf .hud{position:absolute;inset:0;pointer-events:none;color:#fff;font:600 13px Inter,sans-serif;text-shadow:0 1px 2px #000}
+.hud .rec{position:absolute;left:12px;top:10px;display:flex;gap:6px;align-items:center}
+.hud .rec i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.hud .nm{position:absolute;right:12px;top:10px}
+.hud .thirds{position:absolute;inset:0;background:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.35) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,transparent 66.8%),linear-gradient(transparent 33.2%,rgba(255,255,255,.35) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.35) 66.6%,transparent 66.8%);display:none}
+.vf.g .thirds{display:block}
+.ctl h3{margin-top:14px}
+.ctl .pills{margin-bottom:8px}
+.info{background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:14px}
+.info b{color:var(--blue)}
+:root[data-theme=dark] .info b{color:#c9d1ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .info b{color:#c9d1ff}}
+#diag{width:100%;background:var(--soft);border-radius:14px;margin-top:12px}
+.vbar{position:sticky;top:62px;z-index:4;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 0;border-bottom:2px solid var(--line);margin-bottom:16px;font-weight:600}
+.vbar .xpbar{background:var(--line);max-width:320px}
+.vq{background:var(--soft);border-radius:18px;padding:clamp(16px,2.4vw,24px);margin-bottom:14px;max-width:900px}
+.vq h4{margin:0 0 12px;font-size:18px;line-height:1.35}
+.vq h4 span{font-family:Anton,sans-serif;font-weight:400;color:var(--red);margin-right:8px}
+.vq .opts button{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start}
+.vq .opts b{font-family:Anton,sans-serif;font-weight:400;font-size:18px}
+.vq .opt.pick{border-color:var(--blue);background:var(--blue);color:#fff}
+.vq .ex{margin-top:10px;font-size:15px;color:var(--mut)}
+.vq.wrong{outline:3px solid var(--red)}
+.vres{background:var(--blue);color:#fff;border-radius:20px;padding:clamp(18px,3vw,30px);margin-top:20px;max-width:900px}
+.vres .score{color:#fff}
+.vres a{color:#fff}
+footer{background:var(--blue);color:#fff;font-size:14px}
+footer p{margin:0}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:50;pointer-events:none;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:820px){.hero,.cardgrid,.cam{grid-template-columns:minmax(0,1fr)}#slate{max-width:380px}.mgrid{grid-template-columns:minmax(0,1fr)}.mgrid .terms{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap hero">
+<div>
+<h1>Media Production: повторение курса</h1>
+<p>Все 24 вопроса из ревизии курса в виде игр. Отвечай, набирай опыт и поднимайся от стажёра до продюсера. Термины на английском, как на экзамене.</p>
+<div class="lvl"><span class="chip" id="lvName">Стажёр</span><div class="xpbar"><i id="xpFill"></i></div><span class="xpt" id="xpText">0 XP</span></div>
+</div>
+<svg id="slate" viewBox="0 0 520 360" role="img" aria-label="Хлопушка с твоим прогрессом">
+<rect x="20" y="96" width="480" height="250" rx="14" fill="#14161f"/>
+<rect x="20" y="96" width="480" height="250" rx="14" fill="none" stroke="#2b2f40" stroke-width="3"/>
+<rect x="20" y="96" width="480" height="40" fill="#fff"/>
+<g fill="#14161f"><path d="M60 96h50l-30 40H30z"/><path d="M160 96h50l-30 40h-50z"/><path d="M260 96h50l-30 40h-50z"/><path d="M360 96h50l-30 40h-50z"/><path d="M460 96h40v10l-22 30h-48z"/></g>
+<g id="clap"><rect x="20" y="52" width="480" height="40" rx="4" fill="#fff"/>
+<g fill="#14161f"><path d="M30 52h50l30 40H60z"/><path d="M130 52h50l30 40h-50z"/><path d="M230 52h50l30 40h-50z"/><path d="M330 52h50l30 40h-50z"/><path d="M430 52h50l20 26v14h-40z"/></g>
+<circle cx="40" cy="92" r="8" fill="#9aa0b5"/></g>
+<g fill="#fff" font-family="Inter,sans-serif">
+<text x="44" y="170" font-size="15" opacity=".6">Production</text>
+<text x="44" y="198" font-size="26" font-family="Anton,Impact,sans-serif">MEDIA PRODUCTION</text>
+<line x1="20" y1="216" x2="500" y2="216" stroke="#3a3f55" stroke-width="2"/>
+<line x1="180" y1="216" x2="180" y2="346" stroke="#3a3f55" stroke-width="2"/>
+<line x1="340" y1="216" x2="340" y2="346" stroke="#3a3f55" stroke-width="2"/>
+<text x="44" y="246" font-size="15" opacity=".6">Scene</text>
+<text x="204" y="246" font-size="15" opacity=".6">Take</text>
+<text x="364" y="246" font-size="15" opacity=".6">Cards known</text>
+<text id="sScene" x="44" y="300" font-size="40" font-family="Anton,Impact,sans-serif">1</text>
+<text id="sTake" x="204" y="300" font-size="40" font-family="Anton,Impact,sans-serif" fill="#ff3b30">0</text>
+<text id="sKnown" x="364" y="300" font-size="40" font-family="Anton,Impact,sans-serif">0/24</text>
+<text x="44" y="330" font-size="13" opacity=".6" id="sSceneName">Карточки</text>
+<text x="204" y="330" font-size="13" opacity=".6">верных ответов</text>
+</g>
+</svg>
+</div>
+</header>
+
+<nav><div class="wrap" id="nav">
+<a href="#cards"><b>1</b>Карточки</a>
+<a href="#variants"><b>2</b>Варианты</a>
+<a href="#quiz"><b>3</b>Викторина</a>
+<a href="#camera"><b>4</b>Камера</a>
+<a href="#order"><b>5</b>Порядок</a>
+<a href="#match"><b>6</b>Пары</a>
+<a href="#truefalse"><b>7</b>Верно или нет</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+
+<section data-v="cards">
+<h2>Карточки: все 24 вопроса</h2>
+<p class="lead">Нажми на карточку, чтобы перевернуть. Отметь «Знаю», и она станет зелёной в сетке справа. Стрелки ← → листают, пробел переворачивает.</p>
+<div class="cardgrid">
+<div>
+<div class="flip" id="flip" tabindex="0" role="button" aria-label="Перевернуть карточку"><div class="fi">
+<div class="face front"><div class="n" id="cN"></div><div class="q" id="cQ"></div><small>Нажми, чтобы увидеть ответ</small></div>
+<div class="face back" id="cA"></div>
+</div></div>
+<div class="row" style="margin-top:14px">
+<button class="btn alt" id="cPrev">Назад</button>
+<button class="btn alt" id="cAgain">Ещё повторю</button>
+<button class="btn" id="cKnow">Знаю</button>
+<button class="btn alt" id="cNext">Дальше</button>
+</div>
+</div>
+<div>
+<h3>Прогресс</h3>
+<div class="dots" id="dots"></div>
+<div class="row" style="margin-top:14px"><button class="pill" id="cOnly" aria-pressed="false">Только невыученные</button><button class="pill" id="cShuf">Перемешать</button></div>
+</div>
+</div>
+</section>
+
+<section data-v="variants">
+<h2>Варианты экзамена: 30 вопросов, ответ A–E</h2>
+<p class="lead">Нулевой вариант преподавателя и четыре тренировочных варианта той же формы. Варианты 1 и 2 повторяют структуру нулевого, а 3 и 4 проверяют остальные темы курса. В режиме «Экзамен» ответы видны после сдачи, в режиме «Тренировка» — сразу.</p>
+<div class="pills" id="vPills"></div>
+<div class="row" style="margin-bottom:16px"><button class="pill" id="vModeE" aria-pressed="true">Экзамен</button><button class="pill" id="vModeT" aria-pressed="false">Тренировка</button></div>
+<div class="vbar" id="vBar"></div>
+<div id="vList"></div>
+<div class="row" style="margin-top:20px"><button class="btn red" id="vSubmit">Сдать вариант</button><button class="btn alt" id="vReset">Начать заново</button></div>
+<div id="vRes"></div>
+</section>
+
+<section data-v="quiz">
+<h2>Викторина: 10 вопросов, 3 жизни</h2>
+<p class="lead">Термин по определению или наоборот. Серия правильных ответов даёт бонус к опыту. Клавиши 1–4 выбирают ответ.</p>
+<div class="stage" id="quiz"></div>
+</section>
+
+<section data-v="camera">
+<h2>Камера: планы, ракурсы и движения</h2>
+<p class="lead">Нажимай кнопки и смотри в видоискатель. Обрати внимание: при truck и dolly дальние горы сдвигаются медленнее (параллакс), а при pan, tilt и zoom вся картинка движется одинаково.</p>
+<div class="cam">
+<div>
+<div class="vf" id="vf">
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-label="Видоискатель камеры">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa8ff"/><stop offset="1" stop-color="#cfe2ff"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbf5a"/><stop offset="1" stop-color="#5f9640"/></linearGradient>
+</defs>
+<rect x="-1600" y="-900" width="4800" height="2700" fill="url(#sky)"/>
+<g id="far">
+<circle cx="1320" cy="190" r="70" fill="#fff4b8"/>
+<g fill="#fff" opacity=".9"><ellipse cx="330" cy="170" rx="110" ry="34"/><ellipse cx="400" cy="150" rx="70" ry="40"/><ellipse cx="980" cy="120" rx="90" ry="28"/></g>
+<path d="M-900 760 L-400 420 L0 620 L380 360 L760 600 L1100 380 L1500 620 L1900 400 L2500 760Z" fill="#a9bde8"/>
+<path d="M-900 760 L-200 520 L250 680 L640 500 L1000 690 L1400 520 L2000 700 L2500 760Z" fill="#8aa4d6"/>
+</g>
+<rect x="-1600" y="740" width="4800" height="1200" fill="url(#gr)"/>
+<g id="mid">
+<rect x="282" y="560" width="36" height="200" fill="#7a4a2a"/>
+<circle cx="300" cy="520" r="110" fill="#3f8a3a"/><circle cx="240" cy="560" r="70" fill="#4a9a44"/><circle cx="370" cy="555" r="74" fill="#357d32"/>
+<rect x="1180" y="560" width="230" height="190" fill="#f1e2c8"/><path d="M1160 565 L1295 450 L1430 565Z" fill="#d2453a"/>
+<rect x="1270" y="650" width="50" height="100" fill="#7a4a2a"/><rect x="1205" y="600" width="44" height="40" fill="#9fd0ff" stroke="#fff" stroke-width="5"/><rect x="1345" y="600" width="44" height="40" fill="#9fd0ff" stroke="#fff" stroke-width="5"/>
+<ellipse cx="800" cy="762" rx="90" ry="12" fill="#000" opacity=".18"/>
+</g>
+<g id="hero">
+<rect x="772" y="640" width="22" height="118" rx="8" fill="#26315f"/><rect x="806" y="640" width="22" height="118" rx="8" fill="#26315f"/>
+<ellipse cx="780" cy="760" rx="20" ry="8" fill="#222"/><ellipse cx="820" cy="760" rx="20" ry="8" fill="#222"/>
+<path d="M752 560 Q752 540 776 538 H824 Q848 540 848 560 V650 H752Z" fill="#ff3b30"/>
+<path d="M752 560 L726 640" stroke="#ff3b30" stroke-width="20" stroke-linecap="round"/><path d="M848 560 L874 640" stroke="#ff3b30" stroke-width="20" stroke-linecap="round"/>
+<circle cx="726" cy="642" r="10" fill="#f0c19c"/><circle cx="874" cy="642" r="10" fill="#f0c19c"/>
+<rect x="790" y="524" width="20" height="18" fill="#e8b48e"/>
+<circle cx="800" cy="500" r="38" fill="#f0c19c"/>
+<path d="M762 496 Q760 456 800 458 Q842 456 840 494 Q826 476 800 476 Q778 478 762 496Z" fill="#3a2418"/>
+<ellipse cx="788" cy="498" rx="7" ry="5" fill="#fff"/><ellipse cx="814" cy="498" rx="7" ry="5" fill="#fff"/>
+<circle cx="790" cy="498" r="3.6" fill="#2d5bd1"/><circle cx="816" cy="498" r="3.6" fill="#2d5bd1"/>
+<circle cx="790.6" cy="498" r="1.7" fill="#000"/><circle cx="816.6" cy="498" r="1.7" fill="#000"/>
+<circle cx="791.6" cy="496.8" r=".7" fill="#fff"/><circle cx="817.6" cy="496.8" r=".7" fill="#fff"/>
+<path d="M781 490 Q788 486 795 490 M807 490 Q814 486 821 490" stroke="#3a2418" stroke-width="2" fill="none"/>
+<path d="M804 504 Q810 512 804 514" stroke="#c98d6a" stroke-width="2" fill="none"/>
+<path d="M792 520 Q802 526 812 520" stroke="#a5523e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+</g>
+<g id="guides"></g>
+</svg>
+<div class="hud"><div class="thirds"></div><div class="rec"><i></i>REC</div><div class="nm" id="vfName">Long shot</div></div>
+</div>
+<div class="info" id="camInfo"><b>Long shot</b> — the subject's full body.</div>
+</div>
+<div class="ctl">
+<h3>Планы (от общего к крупному)</h3>
+<div class="pills" id="shotBtns"></div>
+<h3>Движения камеры и объектива</h3>
+<div class="pills" id="moveBtns"></div>
+<h3>Ракурсы</h3>
+<div class="pills" id="angBtns"></div>
+<svg id="diag" viewBox="0 0 400 210" aria-label="Схема положения камеры"></svg>
+<h3>Кадрирование</h3>
+<div class="pills"><button class="pill" id="gThirds" aria-pressed="false">Сетка третей</button><button class="pill" id="gSpace" aria-pressed="false">Headroom и lookspace</button></div>
+<div class="row" style="margin-top:10px"><button class="btn red" id="camGuess">Угадай, что показывает камера</button></div>
+<div id="guessBox"></div>
+</div>
+</div>
+</section>
+
+<section data-v="order">
+<h2>Порядок: расставь этапы</h2>
+<p class="lead">Нажимай элементы в правильной последовательности. Ошибка встряхивает кнопку. Пройди без ошибок, чтобы получить максимум опыта.</p>
+<div class="pills" id="seqPills"></div>
+<div class="stage"><div class="qhead"><span id="seqName"></span><span id="seqErr"></span></div><ol class="tl" id="tl"></ol><div class="pool" id="pool"></div><div class="fb" id="seqFb"></div></div>
+</section>
+
+<section data-v="match">
+<h2>Пары: термин и определение</h2>
+<p class="lead">Выбери термин слева, потом его определение справа. Тема выбирается сверху, «Случайная» берёт любую.</p>
+<div class="pills" id="mPills"></div>
+<div class="stage" style="max-width:none"><div class="qhead"><span id="mName"></span><span id="mErr"></span></div><div class="mgrid"><div class="col terms" id="mT"></div><div class="col defs" id="mD"></div></div><div class="fb" id="mFb"></div></div>
+</section>
+
+<section data-v="truefalse">
+<h2>Верно или нет: 60 секунд</h2>
+<p class="lead">Утверждения по всему курсу. Отвечай быстро: ← или «Неверно», → или «Верно». Ошибка покажет правильный вариант.</p>
+<div class="stage" id="tf"></div>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap"><p>По материалам «Media Production. Course Revision». Прогресс хранится только в этом браузере.</p></div></footer>
+
+<script>
+{
+/* ---------- данные курса ---------- */
+const CARDS=[
+["What are the main forms of mass media?",["Print media: newspapers and magazines.","Radio.","Television.","Cinema.","Digital media: websites, social media, podcasts and streaming platforms."]],
+["What are the three main phases of video production?",["Pre-production: planning and preparation.","Production: filming and sound recording.","Post-production: editing, sound work, colour work and final delivery."]],
+["What are the main stages of scriptwriting?",["Research: gather relevant information.","Premise: express the central idea in one sentence.","Synopsis: summarise the complete story, including the ending.","Treatment: develop the story in prose.","Scene outline: list the scenes and main actions.","First draft: write the complete script.","Revision, final draft and script lock: approve the script for production planning."]],
+["What is a script breakdown?",["#It identifies everything required to film each scene:","Cast.","Locations and time of day.","Props and set dressing.","Costumes.","Equipment and sound requirements.","Special effects and other production needs.","#It supports budgeting and scheduling."]],
+["What is a storyboard?",["#A sequence of drawings showing how a video will unfold, shot by shot.","Panels can include framing, camera angles, movement, action and sound notes.","Traditional storyboards provide more detail.","Thumbnail storyboards use quick, compact sketches."]],
+["What do the director, producer, gaffer and grip do?",["Director: guides the creative interpretation and actors' performances.","Producer: coordinates the project, resources and budget.","Gaffer: leads the lighting crew.","Grip: works with camera-support equipment and tools that shape light."]],
+["Name the main shot sizes, from widest to closest.",["Extreme long shot: a large environment, with the subject very small.","Long shot: the subject's full body.","Medium shot: approximately waist up.","Medium close-up: approximately chest up.","Close-up: the face fills much of the frame.","Extreme close-up: one small detail or feature."]],
+["What are the main camera angles?",["Eye-level: camera at the subject's eye height.","High angle: camera looks down at the subject.","Low angle: camera looks up at the subject.","Bird's-eye view: camera looks directly down from above.","Dutch angle: the camera tilts sideways to create a diagonal frame."]],
+["Name the main camera movements and lens movement covered in the course.",["Pan: rotate the camera left or right.","Tilt: rotate the camera up or down.","Dolly: move the camera towards or away from the subject.","Truck: move the camera sideways.","Pedestal: raise or lower the entire camera.","Roll: rotate the camera around its viewing axis.","Zoom: change the lens's focal length."]],
+["What are headroom, lookspace and walkspace?",["Headroom: space above the subject's head.","Lookspace: space in the direction the subject looks.","Walkspace: space in the direction the subject moves."]],
+["What are the three lights in a basic three-point lighting setup?",["Key light: the main light shaping the subject.","Fill light: softens shadows from the key light.","Back light: helps separate the subject from the background."]],
+["What are diegetic and non-diegetic sound?",["Diegetic sound belongs to the story world. Characters can usually hear it, such as dialogue, footsteps or a radio playing in the scene.","Non-diegetic sound comes from outside the story world, such as background score or external narration."]],
+["What are ADR, Foley and room tone?",["ADR: Automated Dialogue Replacement. Actors record dialogue again after filming.","Foley: artists perform and record sounds to match actions on screen.","Room tone: the background sound of an indoor location when nobody is speaking."]],
+["What are a rough cut, a fine cut and picture lock?",["Rough cut: an early edit establishing the story and scene order.","Fine cut: a refined edit with more precise timing, continuity and rhythm.","Picture lock: approval of the visual edit, after which shot order and duration should stop changing."]],
+["Name the main types of cuts covered in the course.",["Straight cut: immediate change between shots.","Match cut: connects shots through visual or meaningful similarity.","Jump cut: a visible break in time or position within similar shots.","J-cut: the next scene's sound begins before its image.","L-cut: the previous scene's sound continues after the image changes."]],
+["What are monochromatic, complementary and triadic colour schemes?",["Monochromatic: variations of one hue.","Complementary: colours opposite each other on the colour wheel.","Triadic: three colours evenly spaced around the colour wheel.","A tint adds white to a hue. A shade adds black."]],
+["What are the three acts of a story?",["Setup: introduces the characters, setting and central problem.","Confrontation: develops the conflict and obstacles.","Resolution: shows the outcome of the central conflict."]],
+["What are flat, round, static and dynamic characters?",["Flat: a character with few developed traits.","Round: a complex character with several dimensions.","Static: a character who remains largely unchanged.","Dynamic: a character who changes significantly through the story."]],
+["What are the five copywriting formulas covered in the course?",["AIDA: Attention, Interest, Desire, Action.","PAS: Problem, Agitate, Solution.","Before-After-Bridge: current situation, desired situation and the way to get there.","Power of Three: three key points, features or benefits.","Storytelling: a narrative that communicates a product's value."]],
+["What types of commercials did we study?",["Continuing characters.","Emotion.","Jingles.","Animation or cartoons.","Reason-why lists.","Stand-up presenter.","Testimonials.","Humour.","Slice-of-life.","Demonstration."]],
+["What are the five types of interview covered in the course?",["Informational: establishes facts about an event.","Analytical: explores causes, explanations and implications.","Interview-conversation: a flexible discussion with an active interviewer.","Portrait: explores a person's life, personality and ideas.","Blitz survey: asks several people the same short questions."]],
+["What are the main stages of television news production?",["Editorial planning and story assignments.","Research, reporting, interviews and footage gathering.","Scriptwriting, editing and graphics.","Studio preparation and broadcasting.","Archiving and audience feedback."]],
+["What is citizen journalism?",["#Members of the public collecting, reporting, analysing and sharing news and information.","Common tools include smartphones, blogs and social media platforms."]],
+["What are the four principles of the SPJ Code of Ethics?",["Seek Truth and Report It.","Minimize Harm.","Act Independently.","Be Accountable and Transparent."]]
+];
+const ORDERED=new Set([1,2,6,10,13,16,21,23]);
+
+/* группы термин → определение (берутся из карточек) */
+const pairs=i=>CARDS[i][1].filter(l=>!l.startsWith("#")).map(l=>{const k=l.indexOf(": ");return [l.slice(0,k),l.slice(k+2).replace(/\.$/,"")]});
+const G=[
+{n:"Production phases",ru:"Фазы производства",p:pairs(1)},
+{n:"Scriptwriting stages",ru:"Этапы сценария",p:pairs(2).map(([t,d])=>[t.replace("Revision, final draft and script lock","Script lock"),d])},
+{n:"Crew roles",ru:"Роли в команде",p:pairs(5)},
+{n:"Shot sizes",ru:"Планы",p:pairs(6)},
+{n:"Camera angles",ru:"Ракурсы",p:pairs(7)},
+{n:"Camera movements",ru:"Движения камеры",p:pairs(8)},
+{n:"Framing space",ru:"Пространство в кадре",p:pairs(9)},
+{n:"Three-point lighting",ru:"Свет",p:pairs(10)},
+{n:"Sound terms",ru:"Звук: ADR, Foley",p:pairs(12)},
+{n:"Editing stages",ru:"Этапы монтажа",p:pairs(13)},
+{n:"Types of cuts",ru:"Склейки",p:pairs(14)},
+{n:"Colour",ru:"Цвет",p:pairs(15).slice(0,3).concat([["Tint","adds white to a hue"],["Shade","adds black to a hue"]])},
+{n:"Three acts",ru:"Три акта",p:pairs(16)},
+{n:"Character types",ru:"Типы персонажей",p:pairs(17)},
+{n:"Copywriting formulas",ru:"Копирайтинг",p:pairs(18)},
+{n:"Interview types",ru:"Типы интервью",p:pairs(20)},
+{n:"Diegetic vs non-diegetic",ru:"Диегетический звук",p:[["Diegetic sound","belongs to the story world, e.g. dialogue, footsteps, a radio in the scene"],["Non-diegetic sound","comes from outside the story world, e.g. background score or external narration"]]}
+];
+const SEQ=[
+{n:"Production phases",s:G[0].p.map(x=>x[0])},
+{n:"Scriptwriting stages",s:G[1].p.map(x=>x[0])},
+{n:"Shot sizes: widest to closest",s:G[3].p.map(x=>x[0])},
+{n:"Editing stages",s:G[9].p.map(x=>x[0])},
+{n:"Three acts",s:G[12].p.map(x=>x[0])},
+{n:"TV news production",s:CARDS[21][1]},
+{n:"AIDA",s:["Attention","Interest","Desire","Action"]},
+{n:"PAS",s:["Problem","Agitate","Solution"]},
+{n:"Before-After-Bridge",s:["Before: current situation","After: desired situation","Bridge: the way to get there"]},
+{n:"Three-point lighting",s:["Key light","Fill light","Back light"]},
+{n:"SPJ Code of Ethics",s:CARDS[23][1].map(x=>x.replace(/\.$/,""))}
+];
+const FACTS=[
+["Dialogue between characters is diegetic sound",1],["Background score is diegetic sound",0],["External narration is non-diegetic sound",1],
+["A radio playing in the scene is non-diegetic sound",0],["A tint adds black to a hue",0],["A shade adds black to a hue",1],
+["A script breakdown supports budgeting and scheduling",1],["Thumbnail storyboards provide more detail than traditional storyboards",0],
+["After picture lock, shot order and duration should stop changing",1],["Citizen journalism is done by members of the public",1],
+["Common citizen journalism tools include smartphones, blogs and social media",1],["A synopsis leaves out the ending of the story",0],
+["“Act Independently” is a principle of the SPJ Code of Ethics",1],["“Maximize Reach” is a principle of the SPJ Code of Ethics",0],
+["Slice-of-life is one of the commercial types studied",1],["Jingles are one of the commercial types studied",1],["Testimonials are one of the commercial types studied",1],
+["Cinema is one of the main forms of mass media",1],["Podcasts belong to digital media",1],["The fill light is the main light shaping the subject",0],
+["A storyboard shows how a video will unfold, shot by shot",1],["Costumes and props are listed in a script breakdown",1],
+["Pre-production includes filming and sound recording",0],["Colour work happens in post-production",1],
+["AIDA stands for Attention, Interest, Desire, Action",1],["PAS stands for Problem, Action, Solution",0],
+["The first stage of TV news production is editorial planning and story assignments",1],["Archiving and audience feedback is the last stage of TV news production",1]
+];
+
+/* ---------- состояние ---------- */
+const KEY="mp-revision-v1";
+let S={xp:0,known:{},best:0,take:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const H=window.claude?.hot;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+H?.snapshot?.(()=>({S}));
+const LV=[[0,"Стажёр"],[100,"Ассистент"],[250,"Оператор"],[450,"Монтажёр"],[700,"Режиссёр"],[1000,"Продюсер"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function hud(){
+  let i=0;while(i<LV.length-1&&S.xp>=LV[i+1][0])i++;
+  const lo=LV[i][0],hi=LV[i+1]?.[0];
+  $("lvName").textContent=LV[i][1];
+  $("xpFill").style.width=(hi?Math.min(100,(S.xp-lo)/(hi-lo)*100):100)+"%";
+  $("xpText").textContent=S.xp+" XP"+(hi?" · до уровня «"+LV[i+1][1]+"» "+(hi-S.xp):" · максимум");
+  $("sTake").textContent=S.take;
+  $("sKnown").textContent=Object.keys(S.known).length+"/24";
+}
+function clap(){const c=$("clap");c.classList.add("open");setTimeout(()=>c.classList.remove("open"),220)}
+function gain(n,right=true){S.xp+=n;if(right){S.take++;clap()}save();hud()}
+function confetti(){if(reduce)return;const cs=["#1d3cf0","#ff3b30","#ffffff","#0d0f1a"];for(let i=0;i<40;i++){const e=document.createElement("i");e.className="confetti";e.style.left=Math.random()*100+"vw";e.style.background=cs[i%4];e.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),2300)}}
+
+/* ---------- навигация ---------- */
+const VIEWS=["cards","variants","quiz","camera","order","match","truefalse"];
+const NAMES=["Карточки","Варианты","Викторина","Камера","Порядок","Пары","Верно или нет"];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"cards";
+  document.querySelectorAll("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));
+  document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v));
+  const i=VIEWS.indexOf(v);$("sScene").textContent=i+1;$("sSceneName").textContent=NAMES[i];
+  cur=v;if(v==="camera")drawDiag();
+}
+let cur="cards";
+addEventListener("hashchange",route);
+
+/* ---------- карточки ---------- */
+let order=CARDS.map((_,i)=>i),ci=0,onlyNew=false;
+const list=()=>onlyNew?order.filter(i=>!S.known[i]):order;
+function showCard(){
+  const L=list();if(!L.length){$("cN").textContent="Готово";$("cQ").textContent="Все карточки выучены!";$("cA").innerHTML="<p>Отключи фильтр «Только невыученные», чтобы повторить всё ещё раз.</p>";dots();return}
+  ci=(ci+L.length)%L.length;const k=L[ci],[q,a]=CARDS[k];
+  $("flip").classList.remove("b");
+  $("cN").textContent="Вопрос "+(k+1)+" из 24"+(S.known[k]?" · выучен":"");
+  $("cQ").textContent=q;
+  const tag=ORDERED.has(k)?"ol":"ul";
+  let h="",inL=false;
+  a.forEach(l=>{if(l.startsWith("#")){if(inL){h+="</"+tag+">";inL=false}h+="<p><strong>"+esc(l.slice(1))+"</strong></p>"}else{if(!inL){h+="<"+tag+">";inL=true}const k2=l.indexOf(": ");h+="<li>"+(k2>0&&k2<40?"<strong>"+esc(l.slice(0,k2))+"</strong>: "+esc(l.slice(k2+2)):esc(l))+"</li>"}});
+  if(inL)h+="</"+tag+">";
+  $("cA").innerHTML=h;dots();
+}
+function dots(){const L=list(),k=L[ci];$("dots").innerHTML=CARDS.map((_,i)=>`<button class="dot${S.known[i]?" k":""}${i===k?" cur":""}" data-i="${i}" aria-label="Вопрос ${i+1}">${i+1}</button>`).join("")}
+$("flip").onclick=()=>$("flip").classList.toggle("b");
+$("flip").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();$("flip").classList.toggle("b")}};
+$("cPrev").onclick=()=>{ci--;showCard()};$("cNext").onclick=()=>{ci++;showCard()};
+$("cAgain").onclick=()=>{const k=list()[ci];if(S.known[k]){delete S.known[k];save();hud()}ci++;showCard()};
+$("cKnow").onclick=()=>{const k=list()[ci];if(k===undefined)return;if(!S.known[k]){S.known[k]=1;gain(5);if(Object.keys(S.known).length===24)confetti()}if(!onlyNew)ci++;showCard()};
+$("dots").onclick=e=>{const b=e.target.closest(".dot");if(!b)return;onlyNew=false;$("cOnly").setAttribute("aria-pressed","false");ci=order.indexOf(+b.dataset.i);showCard()};
+$("cOnly").onclick=()=>{onlyNew=!onlyNew;$("cOnly").setAttribute("aria-pressed",onlyNew);ci=0;showCard()};
+$("cShuf").onclick=()=>{order=shuf(order);ci=0;showCard()};
+
+/* ---------- викторина ---------- */
+let Z;
+function newQuiz(){Z={i:0,lives:3,streak:0,right:0,miss:[],q:null,lock:false};nextQ()}
+function makeQ(){
+  const g=pick(G.filter(g=>g.p.length>=3)),it=pick(g.p),dir=Math.random()<.5;
+  const others=shuf(g.p.filter(x=>x!==it)).slice(0,3);
+  const opts=shuf([it,...others]);
+  return {g,it,dir,opts,ask:dir?it[1]:it[0],ans:dir?it[0]:it[1],lab:dir?"Какой термин подходит?":"Что это значит?"};
+}
+function nextQ(){
+  if(Z.i>=10||Z.lives<=0)return endQuiz();
+  Z.q=makeQ();Z.lock=false;const q=Z.q;
+  $("quiz").innerHTML=`<div class="qhead"><span>Вопрос ${Z.i+1} из 10 · серия ${Z.streak}</span><span class="lives">Жизни ${[0,1,2].map(i=>`<i class="${i<Z.lives?"":"x"}"></i>`).join("")}</span></div>
+  <span class="tag">${esc(q.g.n)} · ${esc(q.g.ru)}</span><div class="qtext">${esc(q.lab)}<br>«${esc(q.ask)}»</div>
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${i+1}. ${esc(q.dir?o[0]:o[1])}</button>`).join("")}</div><div class="fb" id="qfb"></div>`;
+}
+function answer(i){
+  if(Z.lock)return;Z.lock=true;const q=Z.q,o=q.opts[i],ok=o===q.it,bs=document.querySelectorAll("#quiz .opt");
+  bs.forEach((b,j)=>{if(q.opts[j]===q.it)b.classList.add("good")});
+  if(ok){Z.streak++;Z.right++;gain(10+Math.min(Z.streak-1,5)*2);$("qfb").textContent=Z.streak>2?"Отлично! Серия "+Z.streak:"Верно!"}
+  else{bs[i].classList.add("bad");Z.streak=0;Z.lives--;Z.miss.push(q);$("qfb").textContent="Мимо. "+q.it[0]+": "+q.it[1]}
+  Z.i++;setTimeout(nextQ,ok?850:2200);
+}
+function endQuiz(){
+  if(Z.right>=8)confetti();
+  $("quiz").innerHTML=`<div class="score">${Z.right}/10</div><p>${Z.lives<=0?"Жизни закончились, но это только дубль. Ещё раз!":Z.right>=8?"Снято! Отличный результат.":"Неплохо. Повтори темы ниже и попробуй снова."}</p>
+  ${Z.miss.length?"<h3>Стоит повторить</h3><ul>"+Z.miss.map(q=>`<li><strong>${esc(q.it[0])}</strong>: ${esc(q.it[1])}</li>`).join("")+"</ul>":""}
+  <button class="btn" id="qAgain">Новый раунд</button>`;
+}
+$("quiz").onclick=e=>{const b=e.target.closest(".opt");if(b)answer(+b.dataset.i);if(e.target.id==="qAgain")newQuiz()};
+
+/* ---------- порядок ---------- */
+let Q2;
+$("seqPills").innerHTML=SEQ.map((s,i)=>`<button class="pill" data-i="${i}" aria-pressed="false">${esc(s.n)}</button>`).join("");
+function startSeq(i){
+  Q2={i,k:0,err:0};const s=SEQ[i];
+  document.querySelectorAll("#seqPills .pill").forEach(p=>p.setAttribute("aria-pressed",+p.dataset.i===i));
+  $("seqName").textContent=s.n;$("seqErr").textContent="Ошибок: 0";$("tl").innerHTML="";$("seqFb").textContent="";
+  let sh=shuf(s.s.map((t,j)=>j));if(sh.every((v,j)=>v===j))sh.reverse();
+  $("pool").innerHTML=sh.map(j=>`<button data-j="${j}">${esc(s.s[j])}</button>`).join("");
+}
+$("seqPills").onclick=e=>{const b=e.target.closest(".pill");if(b)startSeq(+b.dataset.i)};
+$("pool").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;const s=SEQ[Q2.i];
+  if(+b.dataset.j===Q2.k){const li=document.createElement("li");li.textContent=s.s[Q2.k];$("tl").appendChild(li);b.remove();Q2.k++;
+    if(Q2.k===s.s.length){const xp=Q2.err?10:20;gain(xp);if(!Q2.err)confetti();$("seqFb").innerHTML=(Q2.err?"Готово, ":"Идеально, без ошибок! ")+"+"+xp+" XP. <button class='btn' id='seqNext'>Следующая тема</button>"}}
+  else{Q2.err++;$("seqErr").textContent="Ошибок: "+Q2.err;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+};
+$("seqFb").onclick=e=>{if(e.target.id==="seqNext")startSeq((Q2.i+1)%SEQ.length)};
+
+/* ---------- пары ---------- */
+let M;
+$("mPills").innerHTML=`<button class="pill" data-i="-1" aria-pressed="false">Случайная</button>`+G.map((g,i)=>`<button class="pill" data-i="${i}" aria-pressed="false">${esc(g.ru)}</button>`).join("");
+function startMatch(i){
+  const gi=i<0?Math.floor(Math.random()*G.length):i,g=G[gi],items=shuf(g.p).slice(0,5);
+  M={i,g,items,sel:null,left:items.length,err:0};
+  document.querySelectorAll("#mPills .pill").forEach(p=>p.setAttribute("aria-pressed",+p.dataset.i===i));
+  $("mName").textContent=g.n+" · "+g.ru;$("mErr").textContent="Ошибок: 0";$("mFb").textContent="";
+  $("mT").innerHTML=shuf(items.map((_,j)=>j)).map(j=>`<button data-j="${j}">${esc(items[j][0])}</button>`).join("");
+  $("mD").innerHTML=shuf(items.map((_,j)=>j)).map(j=>`<button data-j="${j}">${esc(items[j][1])}</button>`).join("");
+}
+$("mPills").onclick=e=>{const b=e.target.closest(".pill");if(b)startMatch(+b.dataset.i)};
+$("mT").onclick=e=>{const b=e.target.closest("button");if(!b||b.classList.contains("done"))return;$("mT").querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");M.sel=+b.dataset.j};
+$("mD").onclick=e=>{
+  const b=e.target.closest("button");if(!b||b.classList.contains("done"))return;
+  if(M.sel===null){$("mFb").textContent="Сначала выбери термин слева";return}
+  const t=$("mT").querySelector(`[data-j="${M.sel}"]`);
+  if(+b.dataset.j===M.sel){b.classList.add("done");t.classList.remove("sel");t.classList.add("done");M.sel=null;M.left--;$("mFb").textContent="Пара!";
+    if(!M.left){const xp=M.err?8:15;gain(xp);if(!M.err)confetti();$("mFb").innerHTML="Все пары найдены, +"+xp+" XP. <button class='btn' id='mNext'>Ещё раунд</button>"}}
+  else{M.err++;$("mErr").textContent="Ошибок: "+M.err;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
+};
+$("mFb").onclick=e=>{if(e.target.id==="mNext")startMatch(M.i)};
+
+/* ---------- верно или нет ---------- */
+let T={on:false};
+function tfItem(){
+  if(Math.random()<.4){const f=pick(FACTS);return {t:f[0],v:!!f[1],fix:null}}
+  const g=pick(G),it=pick(g.p),lie=Math.random()<.5&&g.p.length>1;
+  const d=lie?pick(g.p.filter(x=>x!==it))[1]:it[1];
+  return {t:it[0]+" — "+d,v:!lie,fix:it[0]+" — "+it[1]};
+}
+function tfIdle(msg){
+  $("tf").innerHTML=`${msg||""}<p>Рекорд: <strong>${S.best}</strong></p><button class="btn red" id="tfGo">Старт: 60 секунд</button>`;
+}
+function tfStart(){
+  T={on:true,score:0,n:0,end:Date.now()+60000,item:null,lock:false};
+  $("tf").innerHTML=`<div class="timer"><i id="tfT"></i></div><div class="qhead"><span>Очки: <strong id="tfS">0</strong></span><span id="tfL">60 с</span></div>
+  <div class="tfbig" id="tfQ"></div><div class="tfb"><button id="tfNo" style="background:var(--red)">Неверно ←</button><button id="tfYes" style="background:var(--blue)">→ Верно</button></div><div class="fb" id="tfF"></div>`;
+  tfNext();T.tick=setInterval(()=>{const r=Math.max(0,T.end-Date.now());$("tfT").style.width=r/600+"%";$("tfL").textContent=Math.ceil(r/1000)+" с";if(!r)tfEnd()},100);
+}
+function tfNext(){T.item=tfItem();T.lock=false;$("tfQ").textContent=T.item.t}
+function tfAns(v){
+  if(!T.on||T.lock)return;const ok=v===T.item.v;T.n++;
+  if(ok){T.score++;gain(5);$("tfF").textContent="Верно!";tfNext()}
+  else{T.lock=true;S.xp=Math.max(0,S.xp);$("tfF").textContent="Нет. "+(T.item.v?"Это правда.":T.item.fix?"Правильно: "+T.item.fix:"Это утверждение ложное.");setTimeout(()=>{if(T.on)tfNext()},1600)}
+  $("tfS").textContent=T.score;
+}
+function tfEnd(){
+  clearInterval(T.tick);T.on=false;const rec=T.score>S.best;if(rec){S.best=T.score;save();confetti()}
+  tfIdle(`<div class="score">${T.score}</div><p>${rec?"Новый рекорд!":"Верных ответов из "+T.n+"."}</p>`);
+}
+$("tf").onclick=e=>{if(e.target.id==="tfGo")tfStart();if(e.target.id==="tfYes")tfAns(true);if(e.target.id==="tfNo")tfAns(false)};
+
+/* ---------- камера ---------- */
+const BASE={x:500,y:440,w:600,h:337.5,r:0};
+const SHOTS=[
+["Extreme long shot","a large environment, with the subject very small",{x:0,y:0,w:1600,h:900}],
+["Long shot","the subject's full body",{x:500,y:440,w:600,h:337.5}],
+["Medium shot","approximately waist up",{x:604,y:446,w:391,h:220}],
+["Medium close-up","approximately chest up",{x:658,y:450,w:284,h:160}],
+["Close-up","the face fills much of the frame",{x:711,y:450,w:178,h:100}],
+["Extreme close-up","one small detail or feature",{x:790,y:487,w:39,h:22}]
+];
+const MOVES=[
+["Pan","rotate the camera left or right","pan"],["Tilt","rotate the camera up or down","tilt"],
+["Dolly","move the camera towards or away from the subject","dolly"],["Truck","move the camera sideways","truck"],
+["Pedestal","raise or lower the entire camera","pedestal"],["Roll","rotate the camera around its viewing axis","roll"],
+["Zoom","change the lens's focal length (lens movement)","zoom"]
+];
+const ANGLES=[
+["Eye-level","camera at the subject's eye height",[70,92],0],["High angle","camera looks down at the subject",[90,22],0],
+["Low angle","camera looks up at the subject",[90,190],0],["Bird's-eye view","camera looks directly down from above",[262,14],0],
+["Dutch angle","the camera tilts sideways to create a diagonal frame",[70,92],22]
+];
+let V={...BASE},mode="",anim=0,angle=null,moveName="";
+$("shotBtns").innerHTML=SHOTS.map((s,i)=>`<button class="pill" data-i="${i}">${s[0]}</button>`).join("");
+$("moveBtns").innerHTML=MOVES.map((s,i)=>`<button class="pill" data-i="${i}">${s[0]}</button>`).join("");
+$("angBtns").innerHTML=ANGLES.map((s,i)=>`<button class="pill" data-i="${i}">${s[0]}</button>`).join("");
+function render(){
+  const sv=$("scene");sv.setAttribute("viewBox",`${V.x} ${V.y} ${V.w} ${V.h}`);
+  sv.style.transform=V.r?`rotate(${V.r}deg) scale(${1+Math.abs(V.r)/45})`:"";
+  const far=$("far");
+  if(mode==="truck"||mode==="pedestal")far.setAttribute("transform",`translate(${(V.x-BASE.x)*.7} ${(V.y-BASE.y)*.7})`);
+  else if(mode==="dolly"){const cx=V.x+V.w/2,cy=V.y+V.h/2,s=Math.pow(V.w/BASE.w,.75);far.setAttribute("transform",`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`)}
+  else far.removeAttribute("transform");
+  guides();
+}
+function tween(frames,m){
+  cancelAnimationFrame(anim);mode=m||"";let k=0;
+  const step=()=>{
+    if(k>=frames.length)return;
+    const from={...V},to={...V,...frames[k]},d=reduce?1:(frames[k].d||900),t0=performance.now();
+    const f=now=>{let p=Math.min(1,(now-t0)/d);p=p<.5?2*p*p:1-(-2*p+2)**2/2;
+      for(const key of["x","y","w","h","r"])V[key]=from[key]+(to[key]-from[key])*p;render();
+      if(p<1)anim=requestAnimationFrame(f);else{k++;step()}};
+    anim=requestAnimationFrame(f);
+  };step();
+}
+const MOVEF={
+  pan:[{x:150,d:1100},{x:850,d:1600},{x:500,d:1000}],
+  tilt:[{y:120,d:1100},{y:600,d:1400},{y:440,d:900}],
+  dolly:[{x:690,y:452,w:220,h:123.75,d:1600},{x:500,y:440,w:600,h:337.5,d:1300}],
+  truck:[{x:150,d:1100},{x:850,d:1600},{x:500,d:1000}],
+  pedestal:[{y:180,d:1100},{y:560,d:1400},{y:440,d:900}],
+  roll:[{r:25,d:900},{r:-25,d:1300},{r:0,d:800}],
+  zoom:[{x:690,y:452,w:220,h:123.75,d:1600},{x:500,y:440,w:600,h:337.5,d:1300}]
+};
+function setInfo(n,d,extra){$("vfName").textContent=n;$("camInfo").innerHTML=`<b>${esc(n)}</b> — ${esc(d)}.${extra?"<br>"+extra:""}`}
+function doShot(i,silent){const s=SHOTS[i];angle=null;moveName="";tween([{...s[2],r:0,d:900}]);if(!silent)setInfo(s[0],s[1]);drawDiag()}
+function doMove(i,silent){const m=MOVES[i];angle=null;moveName=m[2];V={...V,r:0};Object.assign(V,BASE);render();tween(MOVEF[m[2]],m[2]);
+  const ex={pan:"Камера стоит на месте и поворачивается: фон и герой смещаются одинаково.",truck:"Камера едет вбок: дальние горы отстают от героя. Сравни с pan.",dolly:"Камера едет к герою: герой растёт быстрее, чем горы. Сравни с zoom.",zoom:"Камера не двигается, меняется фокусное расстояние: увеличивается всё одинаково.",tilt:"Камера на месте, кивает вверх и вниз.",pedestal:"Вся камера поднимается и опускается, не наклоняясь.",roll:"Камера вращается вокруг оси объектива: горизонт заваливается."}[m[2]];
+  if(!silent)setInfo(m[0],m[1],ex);drawDiag()}
+function doAngle(i){const a=ANGLES[i];angle=i;moveName="";tween([{...BASE,r:a[3],d:700}]);setInfo(a[0],a[1],i===4?"Видно прямо в видоискателе: кадр наклонён по диагонали.":"Схема ниже показывает, где стоит камера относительно героя.");drawDiag()}
+$("shotBtns").onclick=e=>{const b=e.target.closest("button");if(b)doShot(+b.dataset.i)};
+$("moveBtns").onclick=e=>{const b=e.target.closest("button");if(b)doMove(+b.dataset.i)};
+$("angBtns").onclick=e=>{const b=e.target.closest("button");if(b)doAngle(+b.dataset.i)};
+
+function camIcon(x,y,rot,cls){return `<g transform="translate(${x} ${y}) rotate(${rot})" class="${cls||""}"><rect x="-20" y="-12" width="30" height="24" rx="4" fill="#1d3cf0"/><path d="M10 -7 L24 -13 V13 L10 7Z" fill="#1d3cf0"/><circle cx="-10" cy="-16" r="6" fill="#1d3cf0"/><circle cx="2" cy="-16" r="6" fill="#1d3cf0"/><circle cx="-26" cy="-6" r="3" fill="#ff3b30"/></g>`}
+function person(x){return `<g fill="currentColor"><circle cx="${x}" cy="88" r="14"/><rect x="${x-13}" y="106" width="26" height="46" rx="8"/><rect x="${x-12}" y="148" width="10" height="44" rx="4"/><rect x="${x+2}" y="148" width="10" height="44" rx="4"/></g>`}
+function drawDiag(){
+  const d=$("diag");let h=`<line x1="0" y1="194" x2="400" y2="194" stroke="currentColor" opacity=".3" stroke-width="2"/>`;
+  if(angle!==null){
+    const a=ANGLES[angle],[cx,cy]=a[2],tx=262,ty=angle===3?70:88,rot=Math.atan2(ty-cy,tx-cx)*180/Math.PI;
+    h+=person(262)+`<line x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}" stroke="#ff3b30" stroke-width="2" stroke-dasharray="6 5"/>`+camIcon(cx,cy,rot+(angle===4?0:0));
+    h+=`<text x="388" y="22" text-anchor="end" font-size="14" fill="currentColor" opacity=".75">Вид сбоку${angle===4?": камера наклонена вбок":""}</text>`;
+    if(angle===4)h=h.replace(`rotate(${rot})`,`rotate(${rot}) skewY(0)`)+`<text x="40" y="140" font-size="13" fill="#ff3b30">кадр наклонён</text>`;
+  }else if(moveName){
+    const top=["pan","truck"].includes(moveName),lbl=top?"Вид сверху":"Вид сбоку";
+    const A={pan:"cpan",tilt:"ctilt",dolly:"cdolly",truck:"ctruck",pedestal:"cped",roll:"croll",zoom:"czoom"}[moveName];
+    h=`<style>.cpan{animation:rpan 3.7s ease-in-out}.ctilt{animation:rpan 3.4s ease-in-out}.croll{animation:rroll 3s ease-in-out}.cdolly{animation:mdolly 2.9s ease-in-out}.ctruck{animation:mtruck 3.7s ease-in-out}.cped{animation:mped 3.4s ease-in-out}.czoom .ln{animation:zoomln 2.9s ease-in-out;transform-box:fill-box;transform-origin:left}
+    @keyframes rpan{30%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}@keyframes rroll{30%{transform:scaleY(.4)}75%{transform:scaleY(-.6)}}@keyframes mdolly{55%{transform:translateX(130px)}}@keyframes mtruck{30%{transform:translateY(-55px)}75%{transform:translateY(55px)}}@keyframes mped{30%{transform:translateY(-55px)}75%{transform:translateY(40px)}}@keyframes zoomln{55%{transform:scaleX(2.6)}}</style>`;
+    h+=`<text x="388" y="22" text-anchor="end" font-size="14" fill="currentColor" opacity=".75">${lbl}</text>`;
+    h+=top?`<circle cx="300" cy="105" r="22" fill="currentColor"/><text x="282" y="150" font-size="13" fill="currentColor" opacity=".7">герой</text>`:person(300).replace(/cx="300" cy="88"/,'cx="300" cy="88"');
+    const cy=top?105:100;
+    h+=`<g transform="translate(80 ${cy})"><g class="${A}" style="transform-box:view-box;transform-origin:0 0"><rect x="-20" y="-12" width="30" height="24" rx="4" fill="#1d3cf0"/><rect class="ln" x="10" y="-7" width="14" height="14" fill="#1d3cf0"/><circle cx="-26" cy="-6" r="3" fill="#ff3b30"/></g></g>`;
+    if(moveName==="zoom")h+=`<text x="40" y="190" font-size="13" fill="currentColor" opacity=".75">камера на месте, меняется объектив</text>`;
+    if(moveName==="roll")h+=`<text x="40" y="190" font-size="13" fill="currentColor" opacity=".75">вращение вокруг оси объектива</text>`;
+  }else{
+    h+=person(262)+camIcon(70,92,0)+`<text x="388" y="22" text-anchor="end" font-size="14" fill="currentColor" opacity=".75">Выбери ракурс или движение</text>`;
+  }
+  d.innerHTML=h;
+}
+/* кадрирование */
+let gSpace=false;
+$("gThirds").onclick=()=>{const on=$("vf").classList.toggle("g");$("gThirds").setAttribute("aria-pressed",on)};
+$("gSpace").onclick=()=>{gSpace=!gSpace;$("gSpace").setAttribute("aria-pressed",gSpace);if(gSpace){doShot(2,true);setInfo("Headroom and lookspace","headroom is the space above the head; lookspace is the space in the direction the subject looks","Герой смотрит вправо, поэтому справа оставлено больше места. Walkspace — то же самое, но в направлении движения.");tween([{x:650,y:430,w:427,h:240,r:0}])}guides()};
+function guides(){
+  const g=$("guides");if(!gSpace){g.innerHTML="";return}
+  const fs=V.h/16;
+  g.innerHTML=`<rect x="${V.x}" y="${V.y}" width="${V.w}" height="${Math.max(0,460-V.y)}" fill="#ff3b30" opacity=".28"/><text x="${V.x+V.w*.03}" y="${V.y+fs*1.2}" font-size="${fs}" fill="#fff" font-family="Inter" font-weight="700">headroom</text>
+  <rect x="860" y="${V.y}" width="${Math.max(0,V.x+V.w-860)}" height="${V.h}" fill="#1d3cf0" opacity=".25"/><text x="${868}" y="${V.y+V.h*.6}" font-size="${fs}" fill="#fff" font-family="Inter" font-weight="700">lookspace →</text>`;
+}
+/* угадайка */
+let GQ=null;
+$("camGuess").onclick=()=>{
+  gSpace=false;$("gSpace").setAttribute("aria-pressed","false");
+  const isMove=Math.random()<.5,pool=isMove?MOVES:SHOTS,i=Math.floor(Math.random()*pool.length);
+  if(isMove)doMove(i,true);else doShot(i,true);
+  $("vfName").textContent="?";$("camInfo").innerHTML="<b>Что это?</b> Смотри в видоискатель и выбери ответ.";
+  const opts=shuf([i,...shuf(pool.map((_,j)=>j).filter(j=>j!==i)).slice(0,3)]);
+  GQ={pool,i,isMove,lock:false};
+  $("guessBox").innerHTML=`<div class="opts" style="margin-top:12px">${opts.map(j=>`<button class="opt" data-j="${j}">${pool[j][0]}</button>`).join("")}</div><button class="pill" id="gReplay" style="margin-top:8px">${isMove?"Показать движение ещё раз":""}</button>`;
+  if(!isMove)$("gReplay").remove();
+};
+$("guessBox").onclick=e=>{
+  if(e.target.id==="gReplay"){doMove(GQ.i,true);$("vfName").textContent="?";return}
+  const b=e.target.closest(".opt");if(!b||GQ.lock)return;GQ.lock=true;const j=+b.dataset.j,ok=j===GQ.i;
+  $("guessBox").querySelectorAll(".opt").forEach(x=>{if(+x.dataset.j===GQ.i)x.classList.add("good")});
+  if(!ok)b.classList.add("bad");else gain(10);
+  const it=GQ.pool[GQ.i];setInfo(it[0],it[1],ok?"Верно, +10 XP!":"Не угадал. Нажми «Угадай» ещё раз.");
+};
+
+/* клавиши */
+addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea"))return;
+  if(cur==="cards"){if(e.key==="ArrowRight"){ci++;showCard()}if(e.key==="ArrowLeft"){ci--;showCard()}if(e.key===" "&&e.target===document.body){e.preventDefault();$("flip").classList.toggle("b")}}
+  if(cur==="quiz"&&/^[1-4]$/.test(e.key)&&Z.q&&!Z.lock&&+e.key<=Z.q.opts.length)answer(+e.key-1);
+  if(cur==="truefalse"&&T.on){if(e.key==="ArrowRight")tfAns(true);if(e.key==="ArrowLeft")tfAns(false)}
+});
+
+/* экспорт карточек в Markdown */
+addEventListener("claude:export",e=>e.detail.setRows("#dots",CARDS.map((c,i)=>({"№":i+1,"Question":c[0],"Answer":c[1].map(x=>x.replace(/^#/,"")).join(" "),"Выучено":S.known[i]?"да":"нет"}))));
+
+/* ---------- варианты экзамена ---------- */
+/* формат: [вопрос, [варианты], индекс верного, пояснение]. В новых вариантах верный ответ записан первым и перемешивается с постоянным зерном */
+const V0=[
+["What is the main role of a gatekeeper in a media organisation?",["Recording audience comments after publication","Distributing finished programmes to different platforms","Measuring the technical quality of a video signal","Selecting which information is published or broadcast","Selling advertising space to potential clients"],3,"Гейткипер (привратник) отбирает, какая информация попадёт в публикацию или эфир."],
+["Which sequence best represents the broad historical development of these mass-media forms?",["Radio broadcasting, printed newspapers, web-based news, television broadcasting","Web-based news, printed newspapers, television broadcasting, radio broadcasting","Printed newspapers, radio broadcasting, television broadcasting, web-based news","Printed newspapers, web-based news, radio broadcasting, television broadcasting","Television broadcasting, radio broadcasting, printed newspapers, web-based news"],2,"Газеты → радио → телевидение → веб-новости."],
+["Which feature most clearly distinguishes social media from traditional one-way broadcasting?",["Only licensed media organisations can distribute content to audiences","Users can both publish content and respond publicly to other users","Audience members receive the same content at a fixed broadcast time","Audiences can access information without using any digital technology","Every item passes through a professional newsroom before publication"],1,"Соцсети двусторонние: пользователи сами публикуют и отвечают друг другу."],
+["A team is obtaining location permission, casting actors and planning the shooting schedule. Which stage is this?",["Post-production","Distribution","Pre-production","Audience evaluation","Production"],2,"Разрешения, кастинг и график съёмок относятся к планированию, то есть к pre-production."],
+["Which activity belongs primarily to the production stage of a video project?",["Preparing a script breakdown before filming","Choosing the release date for the finished video","Adding final titles to the edited sequence","Recording the planned scenes on location","Defining the target audience in the initial brief"],3,"Production — это съёмка и запись звука."],
+["Which task is part of post-production?",["Editing the footage and balancing the sound","Booking transport for the camera crew","Obtaining permission to film in a museum","Recording an actor performing a scene on set","Auditioning actors for the main roles"],0,"Монтаж и работа со звуком — это post-production."],
+["Which statement is the clearest example of a story premise?",["The final video will be exported in two different formats.","The main actor needs two costumes and a small backpack.","The story will be filmed in three locations over two weekends.","A student enters another dimension and discovers that it is his own future.","The film uses cool colours and mostly handheld camera movements."],3,"Премиса — центральная идея истории в одном предложении."],
+["What is the main purpose of a synopsis?",["To provide a complete transcript of all spoken dialogue","To calculate the costs of equipment, transport and crew","To record the exact timing of every completed edit","To list every shot with its camera settings and lens choice","To summarise the central story, main characters and key developments"],4,"Синопсис кратко пересказывает всю историю, включая концовку."],
+["How does a treatment usually differ from a finished screenplay?",["It is a shot-by-shot transcript created after the final edit","It develops the story in prose without presenting every scene in full screenplay form","It replaces the story with a list of production expenses","It contains only the final dialogue, with no description of the action","It records only camera settings used during filming"],1,"Treatment развивает историю прозой, ещё не в формате сценария."],
+["Which document presents the main story events in an ordered sequence before the full script is written?",["A call sheet","An outline","An edit decision list","A budget sheet","A release form"],1,"Outline (scene outline) — список сцен и главных действий по порядку."],
+["Why does a production team prepare a script breakdown?",["To arrange finished shots on the editing timeline","To measure how many viewers watch the completed video","To replace scene descriptions with a short promotional slogan","To identify the cast, props, locations and other resources required for each scene","To document only the spoken lines that actors must memorise"],3,"Breakdown показывает всё, что нужно для каждой сцены, и помогает с бюджетом и графиком."],
+["What is a contingency allowance in a production budget?",["The expected income from selling the finished video","The total fee paid to the director and producer","Money already spent on confirmed equipment rentals","The amount remaining after all invoices have been paid","Money reserved for unexpected production costs"],4,"Contingency — резерв денег на непредвиденные расходы."],
+["Who is primarily responsible for guiding actors and shaping the creative interpretation of scenes?",["The sound recordist","The location manager","The colourist","The production accountant","The director"],4,"Режиссёр отвечает за творческую интерпретацию и игру актёров."],
+["Which responsibility most closely matches the role of a producer?",["Operating the camera personally for every shot in the film","Coordinating the resources, budget and organisation needed to complete the project","Creating only the sound effects used after filming","Performing every speaking role during the recording session","Correcting the colour of every shot during the final edit"],1,"Продюсер координирует проект, ресурсы и бюджет."],
+["Which team member leads decisions about cinematography, including lighting and camera choices?",["The director of photography","The script supervisor","The dialogue editor","The production designer","The casting director"],0,"Director of photography (оператор-постановщик) отвечает за изображение: свет и камеру."],
+["A team has a limited budget for a dialogue-heavy interview video. Which spending choice best protects intelligible speech during recording?",["Hiring an extra camera operator instead of checking the recording sound","Renting a suitable external microphone and choosing a quiet location","Paying for animated titles while placing the microphone farther away","Renting an additional lens while using a distant built-in microphone","Buying background music and recording beside a busy road"],1,"Разборчивую речь дают хороший внешний микрофон рядом с говорящим и тихое место."],
+["Which shot size is most suitable for clearly showing a small change in a character's facial expression?",["Wide establishing shot","Close-up","Full shot","Long shot","Extreme wide shot"],1,"На крупном плане (close-up) лицо занимает большую часть кадра."],
+["A camera looks up at a character from below eye level. Which angle is being used?",["Low angle","Bird's-eye angle","Dutch angle","Eye-level angle","High angle"],0,"Low angle: камера смотрит на героя снизу вверх."],
+["The camera stays in one position and rotates horizontally to follow a person. What is this movement?",["A pan","A zoom-in","A tracking movement","A tilt","A dolly-in"],0,"Pan — поворот камеры влево или вправо."],
+["The camera stays in one position and rotates vertically from a person's feet towards their face. What is this movement?",["A pan","A tracking movement","A zoom-out","A crane movement","A tilt"],4,"Tilt — наклон камеры вверх или вниз."],
+["What is the main purpose of following the 180-degree rule in a conversation scene?",["To keep every shot at exactly the same distance from the actors","To make sure the camera moves through half a circle during each take","To maintain consistent screen direction and spatial relationships","To prevent the editor from using reaction shots in the conversation","To keep every camera at the same height as the actors' eyes"],2,"Правило 180° сохраняет, кто слева, кто справа и куда направлены взгляды."],
+["Why might a team film a wide shot, close-ups and reaction shots of the same conversation?",["To replace the need for recording clear dialogue","To make the shooting script unnecessary during filming","To ensure that every recorded take appears in the final video","To avoid checking continuity between different takes","To provide coverage and give the editor useful choices"],4,"Coverage — съёмка сцены разными планами, чтобы у монтажёра был выбор."],
+["A character switches on a radio, and the music is heard by both the character and the audience. What type of sound is this?",["Voice-over narration","Audio clipping","Diegetic sound","Non-diegetic score","Room tone"],2,"Звук из мира истории, который слышит персонаж, диегетический."],
+["What is Foley sound?",["Dialogue recorded by the actors during the original location shoot","A musical theme composed to introduce a main character","Everyday sound effects performed and recorded to match actions on screen","A continuous background recording of an empty filming location","An unwanted electronic noise caused by a damaged recording cable"],2,"Foley-артисты исполняют и записывают звуки под действия на экране."],
+["Why should a sound recordist capture room tone at a location?",["To increase the recording level of quiet voices automatically","To replace all dialogue with the natural sounds of the location","To help maintain a consistent background sound when editing dialogue","To make background music unnecessary in every scene","To measure the focal length needed for the camera lens"],2,"Room tone заполняет паузы и выравнивает фон между репликами при монтаже."],
+["A recording is distorted because the input level exceeds the system's maximum. What is this problem called?",["Clipping","Panning","Synchronisation","Fading","Equalisation"],0,"Clipping — искажение, когда уровень сигнала превышает максимум."],
+["What is the main purpose of a rough cut?",["To lock all export settings before footage has been selected","To record a new version of every line of dialogue","To replace the production schedule with a list of finished files","To assemble and assess the story structure before detailed polishing","To complete only the final colour grade and audio mix"],3,"Rough cut — ранняя сборка, которая выстраивает историю и порядок сцен."],
+["A character begins opening a door in one shot, and the next shot continues the same movement smoothly. Which technique is this?",["A jump cut","A fade to black","Cross-cutting","Match on action","A montage of unrelated images"],3,"Match on action — движение продолжается через склейку."],
+["The audience hears the next speaker before the picture cuts to that speaker. Which edit is this?",["An L-cut","A freeze frame","A dissolve","A J-cut","A jump cut"],3,"J-cut: звук следующей сцены начинается раньше её изображения."],
+["An editor alternates between a runner approaching a station and a train preparing to depart. What is this technique?",["A fade-in","A continuous take","A shot-reverse-shot conversation","Match on action","Cross-cutting"],4,"Cross-cutting (параллельный монтаж) чередует два одновременных действия."]
+];
+const V1=[
+["In media studies, what does gatekeeping refer to?",["Filtering and selecting information before it reaches the audience","Protecting studio entrances from unauthorised visitors","Encrypting video files before distribution","Setting subscription prices for streaming platforms","Checking the audio levels of a live broadcast"],"Gatekeeping — отбор информации редакцией."],
+["Which of these is the oldest form of mass media?",["Printed newspapers","Television","Podcasts","Radio","Streaming platforms"],"Печать появилась задолго до радио и ТВ."],
+["Which statement best describes the audience of social media compared with traditional television?",["The audience can create, share and comment on content","The audience can only watch at scheduled times","The audience cannot respond to content","Only professional journalists may publish content","Content is distributed only by licensed broadcasters"],"Соцсети — двусторонняя коммуникация."],
+["A crew is writing the script, scouting locations and drawing a storyboard. Which phase is this?",["Pre-production","Production","Post-production","Distribution","Exhibition"],"Планирование и подготовка — pre-production."],
+["Which task happens during the production phase?",["Filming scenes and recording sound on set","Writing the treatment","Colour grading the final edit","Holding auditions for actors","Uploading the finished video to a platform"],"Production: съёмка и запись звука."],
+["Colour work, adding music and final delivery belong to which phase?",["Post-production","Pre-production","Production","Research","Casting"],"Монтаж, звук, цвет и выдача — post-production."],
+["Which stage of scriptwriting comes first?",["Research","First draft","Treatment","Synopsis","Script lock"],"Порядок: research → premise → synopsis → treatment → scene outline → first draft → script lock."],
+["Which statement about a synopsis is true?",["It summarises the complete story, including the ending","It hides the ending to keep suspense for the producers","It lists every camera angle used","It contains only the dialogue","It is written after picture lock"],"Синопсис включает концовку."],
+["What does script lock mean?",["The script is approved for production planning","The script is protected with a password","The actors must memorise the whole script","The script can no longer be printed","The editor removes scenes from the script"],"Script lock — утверждение сценария для планирования производства."],
+["Which document lists the scenes and main actions before the first draft is written?",["A scene outline","A call sheet","A release form","A budget report","An edit decision list"],"Scene outline идёт перед first draft."],
+["Which item would NOT normally be identified in a script breakdown?",["The number of views after release","The props needed for the scene","The costumes","The location and time of day","The special effects required"],"Breakdown касается того, что нужно для съёмки, а не просмотров."],
+["Why is a shooting schedule usually built from the script breakdown?",["Scenes that share locations, cast or equipment can be grouped and filmed together","The breakdown decides the release date","It removes the need for a budget","It tells the editor which takes to use","It shows audience ratings for each scene"],"Breakdown помогает с графиком и бюджетом."],
+["Who leads the lighting crew on a film set?",["The gaffer","The grip","The producer","The script supervisor","The boom operator"],"Gaffer — главный осветитель."],
+["A crew member sets up tripods, dollies and tools that shape light. Who is this?",["The grip","The gaffer","The director","The colourist","The casting director"],"Grip работает с операторской техникой и инструментами, формирующими свет."],
+["Who coordinates the project, its resources and its budget?",["The producer","The director","The gaffer","The Foley artist","The editor"],"Это обязанности продюсера."],
+["A student team must record an outdoor interview on a windy day. Which choice best protects the sound?",["Use a microphone with a windscreen and keep it close to the speaker","Use the camera's built-in microphone from far away","Record beside the main road for natural atmosphere","Set the recording level to maximum","Add loud music later to cover the wind"],"Ветрозащита и микрофон близко к говорящему."],
+["Which shot shows a large environment with the subject very small?",["Extreme long shot","Close-up","Medium shot","Medium close-up","Extreme close-up"],"Extreme long shot — самый общий план."],
+["The camera looks directly down at the scene from above. Which angle is this?",["Bird's-eye view","Low angle","Eye-level","Dutch angle","Over-the-shoulder shot"],"Bird's-eye view — строго сверху вниз."],
+["The camera moves sideways, parallel to a walking character. Which movement is this?",["Truck","Tilt","Zoom","Pan","Roll"],"Truck — камера едет вбок. Pan — только поворачивается на месте."],
+["The lens changes its focal length so the subject looks closer, while the camera does not move. What is this?",["Zoom","Dolly","Pedestal","Truck","Tilt"],"Zoom меняет фокусное расстояние; dolly двигает саму камеру."],
+["In a dialogue scene, the camera crosses the imaginary line between two actors. What problem is most likely?",["The characters suddenly seem to swap screen positions and directions","The sound becomes distorted","The colours become monochromatic","The shot automatically becomes a close-up","The scene loses its room tone"],"Нарушение правила 180° путает направление взглядов."],
+["What is an establishing shot mainly used for?",["Showing where the scene takes place at the start of a sequence","Showing a tiny detail such as an eye","Recording dialogue again after filming","Separating the subject from the background with light","Hiding a jump cut"],"Обычно это общий план, задающий место действия."],
+["Background orchestral music that the characters cannot hear is…",["Non-diegetic sound","Diegetic sound","Room tone","Foley","ADR"],"Звук вне мира истории — недиегетический."],
+["An actor re-records lines in a studio after filming because the location sound was noisy. What is this?",["ADR","Foley","Room tone","Clipping","Score"],"ADR — Automated Dialogue Replacement."],
+["Which is an example of diegetic sound?",["Footsteps of a character walking down a corridor","A narrator commenting from outside the story","Background score added to build tension","A dramatic sting heard only by the audience","Trailer music that is not part of the scene"],"Шаги персонажа принадлежат миру истории."],
+["How can a sound recordist best avoid clipping?",["Set the input level so the loudest peaks stay below the maximum","Record everything as loudly as possible","Move the microphone right next to a very loud source","Remove the windscreen","Switch off the headphones"],"Clipping возникает, когда пики выше максимума."],
+["Which edit is refined with more precise timing, continuity and rhythm?",["The fine cut","The rough cut","The script breakdown","The treatment","The room tone"],"Fine cut идёт после rough cut."],
+["After picture lock, what should normally stop changing?",["Shot order and duration","The audio mix","The colour grade","The music volume","The subtitle font"],"После picture lock звук и цвет ещё доделывают, но монтаж изображения не меняют."],
+["The sound of the previous scene continues after the picture has changed to the next scene. What is this?",["An L-cut","A J-cut","A match cut","A jump cut","A straight cut"],"L-cut: звук предыдущей сцены продолжается."],
+["A shot of a spinning wheel is followed by a shot of a planet spinning with the same shape and movement. What is this?",["A match cut","A jump cut","An L-cut","Cross-cutting","A straight cut"],"Match cut связывает кадры по визуальному сходству."]
+];
+const V2=[
+["A news editor decides that one local story will lead the evening bulletin and another story will be dropped. What is the editor doing?",["Gatekeeping","Foley","Colour grading","A script breakdown","Recording room tone"],"Отбор новостей — gatekeeping."],
+["Which form of mass media developed most recently?",["Streaming platforms","Radio","Cinema","Television","Printed magazines"],"Стриминг — часть цифровых медиа, самая новая форма."],
+["Which of these is an example of digital media?",["A podcast on a streaming platform","A printed weekly magazine","A film reel shown in a cinema","An analogue radio broadcast","A newspaper delivered to homes"],"Digital media: сайты, соцсети, подкасты, стриминг."],
+["A director draws a storyboard and the team rents equipment. Which stage is this?",["Pre-production","Production","Post-production","Picture lock","Distribution"],"Подготовка до съёмок."],
+["Which crew activity happens on set during production?",["The gaffer sets up lights for a scene","The editor creates the fine cut","The writer develops the treatment","The producer approves the final export","The colourist grades the footage"],"Свет на площадке ставят во время съёмок."],
+["A sound designer replaces noisy dialogue and adds Foley. Which phase is this?",["Post-production","Pre-production","Production","Research","Casting"],"Работа со звуком после съёмок — post-production."],
+["Which stage of scriptwriting comes directly after the premise?",["Synopsis","Treatment","First draft","Research","Script lock"],"Research → premise → synopsis → treatment…"],
+["A writer develops the story in prose before writing it in script format. What is this document?",["A treatment","A call sheet","A shot list","An edit decision list","A budget"],"Treatment — история в прозе."],
+["What is the purpose of the research stage in scriptwriting?",["To gather relevant information for the story","To approve the script for production","To edit the footage","To record room tone","To cast the actors"],"Research — сбор информации."],
+["Which order of scriptwriting stages is correct?",["Premise → synopsis → treatment → scene outline","Treatment → premise → scene outline → synopsis","Synopsis → premise → first draft → treatment","Scene outline → treatment → synopsis → premise","First draft → research → premise → synopsis"],"Запомни: premise, synopsis, treatment, outline, draft."],
+["What does a storyboard show?",["How a video will unfold, shot by shot, in drawings","The full list of production costs","Only the final dialogue","The cast's contact details","The colour grading settings"],"Storyboard — последовательность рисунков по кадрам."],
+["How do thumbnail storyboards differ from traditional storyboards?",["They use quick, compact sketches with less detail","They are always very detailed and in full colour","They contain no drawings, only dialogue","They are made after the final edit","They replace the script breakdown"],"Traditional подробнее, thumbnail — быстрые наброски."],
+["Who guides the actors' performances and the creative interpretation of the script?",["The director","The grip","The gaffer","The producer","The boom operator"],"Это режиссёр."],
+["Which crew member works with camera-support equipment such as dollies and tripods?",["The grip","The gaffer","The colourist","The writer","The producer"],"Grip."],
+["In three-point lighting, which light is the main light shaping the subject?",["Key light","Fill light","Back light","Practical light","Ambient light"],"Key — основной, fill смягчает тени, back отделяет от фона."],
+["A team with a small budget must film indoors in the evening. Which choice best improves the picture?",["Borrow simple lights and plan a key, fill and back light","Raise the camera gain to maximum and ignore the noise","Spend the whole budget on music","Film with no lights and fix everything in editing","Buy a second costume for the actor"],"Простая трёхточечная схема даёт чистую картинку."],
+["Which shot size frames the subject approximately from the waist up?",["Medium shot","Long shot","Extreme long shot","Close-up","Extreme close-up"],"Medium shot — по пояс; medium close-up — по грудь."],
+["The camera looks down at the subject from above, making them seem smaller. Which angle is this?",["High angle","Low angle","Eye-level","Dutch angle","Point-of-view shot"],"High angle — сверху вниз под углом; bird's-eye — строго вертикально."],
+["The camera is tilted sideways so the horizon becomes diagonal. Which angle is this?",["Dutch angle","High angle","Low angle","Eye-level","Bird's-eye view"],"Dutch angle создаёт диагональный кадр."],
+["The whole camera is raised vertically on its support without tilting. Which movement is this?",["Pedestal","Tilt","Pan","Zoom","Roll"],"Pedestal поднимает или опускает всю камеру; tilt — только наклон."],
+["Leaving extra space in the direction a character is looking is called…",["Lookspace","Headroom","Walkspace","Room tone","Coverage"],"Headroom — над головой, walkspace — по направлению движения."],
+["Why does a shot-reverse-shot conversation usually keep the camera on one side of the action line?",["So the characters appear to look at each other consistently","So the sound becomes diegetic","So every cut becomes a jump cut","So the editor needs fewer takes","So the lighting uses only a key light"],"Это правило 180°."],
+["A narrator speaks over the scene from outside the story world. What type of sound is this?",["Non-diegetic sound","Diegetic sound","Foley","Room tone","Location ambience"],"Закадровый рассказчик — недиегетический звук."],
+["What is room tone?",["The background sound of an indoor location when nobody is speaking","Music composed for the opening titles","Dialogue re-recorded in a studio","A distorted signal","Footsteps recorded by a Foley artist"],"Room tone — «тишина» помещения."],
+["Foley artists record footsteps in a studio for a scene. Why?",["To create clear sounds that match the actions on screen","To replace the actors' dialogue","To measure the room's background noise","To avoid the need for picture lock","To make the music non-diegetic"],"Foley — звуки под действия на экране."],
+["Which situation is most likely to cause clipping?",["A singer shouts into a microphone with the input level set too high","Recording thirty seconds of room tone","Using a windscreen outdoors","Monitoring the sound with headphones","Recording a quiet speaker at a moderate level"],"Слишком высокий уровень входа → clipping."],
+["Which order of editing stages is correct?",["Rough cut → fine cut → picture lock","Fine cut → rough cut → picture lock","Picture lock → fine cut → rough cut","Rough cut → picture lock → fine cut","Fine cut → picture lock → rough cut"],"Сначала черновая сборка, потом чистовая, потом утверждение."],
+["A visible break in time or position within similar shots of the same subject is called…",["A jump cut","A match cut","An L-cut","A straight cut","A fade"],"Jump cut — заметный «скачок»."],
+["An immediate change from one shot to the next with no transition effect is…",["A straight cut","A dissolve","A J-cut","A fade to black","A wipe"],"Straight cut — простая склейка."],
+["Two events happening at the same time in different places are shown by alternating between them. What is this?",["Cross-cutting","A jump cut","Match on action","A continuous take","An L-cut"],"Параллельный монтаж."]
+];
+const V3=[
+["What happens in the first act (setup) of a story?",["The characters, setting and central problem are introduced","The central conflict is resolved","The obstacles reach their peak","The credits roll","The picture is locked"],"Setup знакомит с героями, местом и проблемой."],
+["Which act develops the conflict and the obstacles?",["Confrontation","Setup","Resolution","Premise","Synopsis"],"Второй акт — confrontation."],
+["Which act shows the outcome of the central conflict?",["Resolution","Setup","Confrontation","Treatment","Rough cut"],"Третий акт — resolution."],
+["A character with few developed traits is…",["Flat","Round","Dynamic","Complex","Developing"],"Flat — мало черт."],
+["A character who changes significantly through the story is…",["Dynamic","Static","Flat","Fixed","Unchanging"],"Dynamic меняется, static остаётся прежним."],
+["A complex character with several dimensions is…",["Round","Flat","Static","Simple","One-dimensional"],"Round — многогранный."],
+["A character who remains largely unchanged through the story is…",["Static","Dynamic","Round","Transforming","Developing"],"Static — почти не меняется."],
+["A monochromatic colour scheme uses…",["Variations of one hue","Colours opposite each other on the colour wheel","Three colours evenly spaced on the colour wheel","Random unrelated colours","Only complementary pairs"],"Моно — один оттенок в вариациях."],
+["Blue and orange sit opposite each other on the colour wheel. Which scheme is this?",["Complementary","Monochromatic","Triadic","Tint","Shade"],"Противоположные цвета — complementary."],
+["Red, yellow and blue are evenly spaced around the colour wheel. Which scheme is this?",["Triadic","Complementary","Monochromatic","Shade","Tint"],"Три равноудалённых цвета — triadic."],
+["Adding white to a hue creates a…",["Tint","Shade","Complement","Triad","Contrast"],"Tint = + белый."],
+["Adding black to a hue creates a…",["Shade","Tint","Triad","Complement","Highlight"],"Shade = + чёрный."],
+["What does AIDA stand for?",["Attention, Interest, Desire, Action","Audience, Idea, Design, Advert","Action, Interest, Drama, Attention","Attention, Information, Decision, Agreement","Appeal, Interest, Demand, Action"],"Внимание → интерес → желание → действие."],
+["An advert says: “Tired of slow Wi-Fi? Every video freezes, every call drops. Our router fixes it.” Which formula is this?",["PAS","AIDA","Before-After-Bridge","Power of Three","Storytelling"],"Problem → Agitate → Solution."],
+["An advert shows life now, life with the product, and how the product gets you there. Which formula is this?",["Before-After-Bridge","PAS","AIDA","Power of Three","Storytelling"],"Before — After — Bridge."],
+["“Fast. Light. Affordable.” An advert built around three key benefits uses…",["Power of Three","PAS","Before-After-Bridge","AIDA","Storytelling"],"Три ключевых пункта — Power of Three."],
+["Which formula communicates a product's value through a narrative?",["Storytelling","AIDA","PAS","Power of Three","Before-After-Bridge"],"Storytelling."],
+["A commercial in which satisfied customers describe their experience is a…",["Testimonial","Jingle","Demonstration","Animation","Stand-up presenter"],"Testimonials — отзывы клиентов."],
+["A commercial shows the product working, for example a stain disappearing after washing. Which type is this?",["Demonstration","Testimonial","Jingle","Humour","Continuing characters"],"Demonstration — показ, как работает продукт."],
+["A short, memorable song about the brand is a…",["Jingle","Testimonial","Reason-why list","Slice-of-life","Demonstration"],"Jingle."],
+["A commercial shows an ordinary family solving an everyday problem with the product. Which type is this?",["Slice-of-life","Stand-up presenter","Animation","Jingle","Reason-why list"],"Slice-of-life — сценка из жизни."],
+["The same mascot or family appears in a whole series of adverts. Which type is this?",["Continuing characters","Testimonials","Demonstration","Humour","Reason-why list"],"Continuing characters."],
+["An advert gives a numbered list of reasons to buy the product. Which commercial type is this?",["Reason-why list","Jingle","Emotion","Slice-of-life","Animation"],"Reason-why lists."],
+["A spokesperson speaks directly to the camera about a product. Which type is this?",["Stand-up presenter","Animation","Jingle","Slice-of-life","Emotion"],"Stand-up presenter."],
+["Which light softens the shadows created by the key light?",["Fill light","Back light","Key light","Practical light","Spotlight"],"Fill light."],
+["Which light helps separate the subject from the background?",["Back light","Fill light","Key light","Ambient light","Bounce light"],"Back light."],
+["What is headroom?",["Space above the subject's head in the frame","Space in the direction the subject looks","Space in the direction the subject moves","The studio where ADR is recorded","The ceiling height at the location"],"Headroom — место над головой."],
+["A character runs towards the right of the frame. Where should the camera leave extra space?",["In front of the character, on the right — walkspace","Behind the character, on the left","Only above the head","Only below the feet","No extra space is needed"],"Walkspace — место по направлению движения."],
+["Which shot size shows the subject approximately from the chest up?",["Medium close-up","Medium shot","Long shot","Extreme close-up","Extreme long shot"],"MCU — по грудь, MS — по пояс."],
+["A shot showing only a character's eye is an…",["Extreme close-up","Close-up","Medium close-up","Medium shot","Long shot"],"ECU — одна маленькая деталь."]
+];
+const V4=[
+["Which list contains only the main forms of mass media covered in the course?",["Print, radio, television, cinema, digital media","Print, Foley, cinema, radio, ADR","Television, storyboard, radio, podcast, room tone","Cinema, gaffer, print, grip, radio","Digital media, treatment, synopsis, radio, cinema"],"Пять форм: печать, радио, ТВ, кино, цифровые медиа."],
+["Websites, social media, podcasts and streaming platforms belong to…",["Digital media","Print media","Radio","Cinema","Television"],"Это цифровые медиа."],
+["An interview that establishes the facts about an event is…",["Informational","Analytical","Portrait","Blitz survey","Interview-conversation"],"Informational — факты."],
+["An interview that explores causes, explanations and implications is…",["Analytical","Informational","Portrait","Blitz survey","Testimonial"],"Analytical — причины и последствия."],
+["A reporter asks ten passers-by the same short question about a new law. Which type of interview is this?",["Blitz survey","Portrait","Analytical","Informational","Interview-conversation"],"Блиц-опрос."],
+["An interview exploring a person's life, personality and ideas is a…",["Portrait interview","Blitz survey","Informational interview","Analytical interview","Press release"],"Портретное интервью."],
+["A flexible discussion in which the interviewer actively takes part is…",["Interview-conversation","Blitz survey","Informational interview","Portrait interview","Reason-why list"],"Интервью-беседа."],
+["What is the first stage of television news production?",["Editorial planning and story assignments","Studio preparation and broadcasting","Archiving and audience feedback","Scriptwriting, editing and graphics","Research, reporting, interviews and footage gathering"],"Планирование → сбор материала → сценарий и монтаж → эфир → архив."],
+["Which stage of TV news production comes directly before studio preparation and broadcasting?",["Scriptwriting, editing and graphics","Editorial planning and story assignments","Archiving and audience feedback","Research and footage gathering","Audience feedback"],"Сначала монтаж и графика, потом эфир."],
+["Archiving and audience feedback is…",["The last stage of TV news production","The first stage of TV news production","The second stage of TV news production","Part of editorial planning","Not part of news production"],"Это пятый, последний этап."],
+["What is citizen journalism?",["Members of the public collecting, reporting, analysing and sharing news","Journalism produced only by state broadcasters","News written only by professional editors","Advertising made by citizens' associations","A TV format for interviews with politicians"],"Журналистика обычных людей."],
+["Which tools are most common in citizen journalism?",["Smartphones, blogs and social media","Studio cameras and satellite trucks","Printing presses","Film reels and projectors","Teleprompters and studio lights"],"Смартфоны, блоги, соцсети."],
+["A witness films a flood on a phone and posts it online before TV crews arrive. This is an example of…",["Citizen journalism","Gatekeeping","A blitz survey","Foley","A testimonial commercial"],"Пример гражданской журналистики."],
+["Which is one of the four principles of the SPJ Code of Ethics?",["Minimize Harm","Maximize Audience","Publish First","Protect Advertisers","Stay Anonymous"],"Seek Truth, Minimize Harm, Act Independently, Be Accountable and Transparent."],
+["Checking facts with several sources before publishing best reflects which SPJ principle?",["Seek Truth and Report It","Act Independently","Minimize Harm","Be Accountable and Transparent","Maximize Reach"],"Поиск правды."],
+["A journalist refuses expensive gifts from a company they are reporting on. Which SPJ principle is this?",["Act Independently","Minimize Harm","Seek Truth and Report It","Be Accountable and Transparent","Report First"],"Независимость от интересов."],
+["A newspaper publicly corrects a mistake in its article. Which SPJ principle is this?",["Be Accountable and Transparent","Act Independently","Minimize Harm","Seek Truth and Report It","Maximize Profit"],"Подотчётность и прозрачность."],
+["A reporter decides not to publish the name of a child victim. Which SPJ principle is this?",["Minimize Harm","Act Independently","Be Accountable and Transparent","Seek Truth and Report It","Publish Everything"],"Минимизировать вред."],
+["How many principles does the SPJ Code of Ethics have?",["Four","Three","Five","Seven","Ten"],"Четыре."],
+["What does a script breakdown support?",["Budgeting and scheduling","Colour grading","Audience feedback","ADR recording","Choosing a jingle"],"Breakdown → бюджет и график."],
+["Which elements can a storyboard panel include?",["Framing, camera angles, movement, action and sound notes","Only the budget","Only the actors' contacts","Only the final dialogue","Only the release date"],"Панель раскадровки описывает кадр."],
+["Which statement about storyboards is correct?",["Traditional storyboards give more detail; thumbnails are quick, compact sketches","Thumbnail storyboards give more detail than traditional ones","Neither type contains drawings","Thumbnails are used only after editing","Traditional storyboards are made only for radio"],"Traditional подробнее."],
+["What does ADR stand for?",["Automated Dialogue Replacement","Audio Digital Recording","Advanced Dubbing Room","Automatic Distortion Reduction","Actor Dialogue Rehearsal"],"Automated Dialogue Replacement."],
+["Which scriptwriting stage expresses the central idea in one sentence?",["Premise","Treatment","Synopsis","Scene outline","First draft"],"Premise."],
+["Which phase includes editing, sound work, colour work and final delivery?",["Post-production","Pre-production","Production","Research","Editorial planning"],"Post-production."],
+["Which camera movement moves the camera towards or away from the subject?",["Dolly","Pan","Tilt","Truck","Roll"],"Dolly."],
+["Which camera movement rotates the camera around its viewing axis?",["Roll","Pan","Tilt","Pedestal","Zoom"],"Roll."],
+["Which cut connects shots through visual or meaningful similarity?",["Match cut","Jump cut","Straight cut","J-cut","L-cut"],"Match cut."],
+["Which type of commercial uses cartoons?",["Animation","Testimonials","Slice-of-life","Stand-up presenter","Reason-why list"],"Animation or cartoons."],
+["Which type of commercial mainly appeals to feelings such as nostalgia or love?",["Emotion","Demonstration","Reason-why list","Jingles","Stand-up presenter"],"Emotion."]
+];
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const prep=(arr,vi)=>arr.map((q,qi)=>{if(q.length===4)return {q:q[0],o:q[1],a:q[2],e:q[3]};const r=rng(vi*1000+qi*7+3),idx=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return {q:q[0],o:idx.map(i=>q[1][i]),a:idx.indexOf(0),e:q[2]}});
+const VARS=[
+{n:"Нулевой вариант",d:"от преподавателя",q:prep(V0,0)},
+{n:"Вариант 1",d:"как нулевой",q:prep(V1,1)},
+{n:"Вариант 2",d:"как нулевой",q:prep(V2,2)},
+{n:"Вариант 3",d:"сюжет, цвет, реклама, свет",q:prep(V3,3)},
+{n:"Вариант 4",d:"СМИ, интервью, новости, этика",q:prep(V4,4)}
+];
+const LET="ABCDE";
+let VA={v:0,train:false,ans:[],done:false};
+S.va=S.va||{};S.vbest=S.vbest||{};
+function vPills(){$("vPills").innerHTML=VARS.map((v,i)=>`<button class="pill" data-i="${i}" aria-pressed="${i===VA.v}">${esc(v.n)} · ${esc(v.d)}${S.vbest[i]!=null?" · лучший "+S.vbest[i]+"/30":""}</button>`).join("")}
+function vLoad(i){VA.v=i;const s=S.va[i]||{};VA.ans=s.ans||Array(30).fill(null);VA.done=!!s.done;vPills();vDraw()}
+function vSave(){S.va[VA.v]={ans:VA.ans,done:VA.done};save()}
+function vDraw(){
+  const V=VARS[VA.v],show=VA.done||VA.train;
+  $("vList").innerHTML=V.q.map((q,i)=>{const a=VA.ans[i],seen=VA.done||(VA.train&&a!=null);
+    return `<div class="vq${VA.done&&a!==q.a?" wrong":""}" id="vq${i}"><h4><span>${i+1}</span>${esc(q.q)}</h4><div class="opts">${q.o.map((o,j)=>{let c="opt";if(seen&&j===q.a)c+=" good";else if(seen&&j===a)c+=" bad";else if(a===j)c+=" pick";return `<button class="${c}" data-q="${i}" data-j="${j}"><b>${LET[j]}</b><span>${esc(o)}</span></button>`}).join("")}</div>${seen?`<div class="ex">${a===q.a?"Верно.":a==null?"Нет ответа.":"Правильно: "+LET[q.a]+"."} ${esc(q.e)}</div>`:""}</div>`}).join("");
+  vBar();$("vRes").innerHTML=VA.done?vResult():"";$("vSubmit").style.display=VA.done?"none":"";
+}
+function vBar(){const n=VA.ans.filter(a=>a!=null).length,r=VA.ans.filter((a,i)=>a===VARS[VA.v].q[i].a).length;
+  $("vBar").innerHTML=`<span>${esc(VARS[VA.v].n)}</span><span>Отвечено ${n}/30</span><div class="xpbar"><i style="width:${n/30*100}%"></i></div>${VA.train||VA.done?`<span>Верно ${r}</span>`:""}`}
+function vResult(){
+  const Q=VARS[VA.v].q,r=VA.ans.filter((a,i)=>a===Q[i].a).length,p=Math.round(r/30*100);
+  const miss=Q.map((q,i)=>i).filter(i=>VA.ans[i]!==Q[i].a);
+  return `<div class="vres"><div class="score">${r}/30 · ${p}%</div><p>${p>=90?"Отлично, ты готов к экзамену!":p>=70?"Хороший результат. Разбери ошибки ниже.":p>=50?"Есть пробелы: повтори темы с ошибками и попробуй ещё раз.":"Повтори карточки и пройди вариант заново."}</p>${miss.length?"<p>Ошибки в вопросах: "+miss.map(i=>`<a href="#vq${i}" data-go="${i}">${i+1}</a>`).join(", ")+"</p>":""}</div>`;
+}
+$("vPills").onclick=e=>{const b=e.target.closest(".pill");if(b)vLoad(+b.dataset.i)};
+$("vModeE").onclick=()=>{VA.train=false;$("vModeE").setAttribute("aria-pressed","true");$("vModeT").setAttribute("aria-pressed","false");vDraw()};
+$("vModeT").onclick=()=>{VA.train=true;$("vModeT").setAttribute("aria-pressed","true");$("vModeE").setAttribute("aria-pressed","false");vDraw()};
+$("vList").onclick=e=>{
+  const b=e.target.closest(".opt");if(!b||VA.done)return;const i=+b.dataset.q,j=+b.dataset.j;
+  if(VA.train&&VA.ans[i]!=null)return;
+  VA.ans[i]=j;if(VA.train&&j===VARS[VA.v].q[i].a)gain(5);vSave();
+  const y=scrollY;vDraw();scrollTo(0,y);
+};
+$("vSubmit").onclick=()=>{
+  const n=VA.ans.filter(a=>a!=null).length;
+  if(n<30&&$("vSubmit").dataset.warn!=="1"){$("vSubmit").dataset.warn="1";$("vSubmit").textContent="Без ответа: "+(30-n)+". Всё равно сдать?";return}
+  $("vSubmit").dataset.warn="";$("vSubmit").textContent="Сдать вариант";
+  VA.done=true;const r=VA.ans.filter((a,i)=>a===VARS[VA.v].q[i].a).length;
+  if(!VA.train)gain(r*3);if(S.vbest[VA.v]==null||r>S.vbest[VA.v])S.vbest[VA.v]=r;if(r>=27)confetti();
+  vSave();vPills();vDraw();$("vRes").scrollIntoView({behavior:reduce?"auto":"smooth"});
+};
+$("vReset").onclick=()=>{VA.ans=Array(30).fill(null);VA.done=false;$("vSubmit").dataset.warn="";$("vSubmit").textContent="Сдать вариант";vSave();vDraw();$("vBar").scrollIntoView()};
+$("vRes").onclick=e=>{const a=e.target.closest("[data-go]");if(a){e.preventDefault();$("vq"+a.dataset.go).scrollIntoView({behavior:reduce?"auto":"smooth"})}};
+
+function start(d){
+  if(d?.S&&d.S.xp>S.xp)Object.assign(S,d.S);
+  hud();route();showCard();vLoad(0);newQuiz();startSeq(0);startMatch(-1);tfIdle();render();drawDiag();setInfo(SHOTS[1][0],SHOTS[1][1]);
+}
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
